@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krishna Teja K // CV · AI/ML Engineer · CyberAI</title>
+<meta name="description" content="CV of Krishna Teja K, AI/ML engineer in Bengaluru with a focus on cybersecurity: RL environments, verifiers, GenAI and security.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23070b14'/><circle cx='9' cy='10' r='3' fill='%2322d3c5'/><circle cx='23' cy='10' r='3' fill='%23ff6b8b'/><circle cx='16' cy='23' r='3' fill='%2322d3c5'/><path d='M9 10L16 23L23 10Z' fill='none' stroke='%237c8db5' stroke-width='1.5'/></svg>">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .sec { margin: 30px 0; }
+  .sec > h2 { margin: 0 0 12px; font: 600 13px var(--mono); color: var(--sub); }
+  .sec > h2 .pr { color: var(--teal); } .sec > h2 .c { color: var(--violet); }
+  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--card); backdrop-filter: blur(6px); padding: 16px 18px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; color: var(--text); }
+  .card .meta2 { font-size: 12px; color: var(--dim); margin-bottom: 8px; }
+  .card p { margin: 0 0 8px; font-size: 13.8px; color: var(--text); }
+  .card ul { margin: 6px 0 10px; padding-left: 18px; font-size: 13.8px; }
+  .card li { margin: 3px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .tag { display: inline-block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 5px; margin-bottom: 8px; border: 1px solid var(--line); }
+  .tag.rl { color: var(--violet); } .tag.sec { color: var(--rose); } .tag.genai { color: var(--amber); }
+  .stack { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .stack span { font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .links a { font-size: 13px; margin-right: 12px; }
+  .featured { display: grid; gap: 4px; border-color: #22d3c555; }
+  .tl { border-left: 2px solid var(--line); margin-left: 6px; padding-left: 18px; }
+  .tl .item { position: relative; margin-bottom: 16px; }
+  .tl .item::before { content: ""; position: absolute; left: -24px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--teal); }
+  .tl .item b { color: var(--text); } .tl .item .when { color: var(--dim); font-size: 12px; }
+  .tl .item p { margin: 3px 0 0; font-size: 13.6px; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
+  .contact-grid .row { grid-template-columns: 90px 1fr; font-size: 13.6px; }
+  #decrypt { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: var(--bg); color: var(--teal); font-size: 13px; letter-spacing: .2em; transition: opacity .5s; }
+  #decrypt.done { opacity: 0; pointer-events: none; }
+  @media (max-width: 760px) { .contact-grid { grid-template-columns: 1fr; } }
+  @media print { canvas#net, .switch, .status, #decrypt, .scanlines::after { display: none !important; } body { background: #fff; color: #000; } .card { background: #fff; border-color: #ccc; } }
+</style>
+</head>
+<body class="scanlines">
+<div id="decrypt">DECRYPTING PROFILE ...</div>
+<canvas id="net" aria-hidden="true"></canvas>
+
+<nav class="switch" aria-label="View mode">
+  <a href="index.html?skip">shell</a>
+  <a href="cv.html" class="on" aria-current="page">cv</a>
+</nav>
+
+<main>
+  <section class="console" id="hdr" aria-label="Profile"></section>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <a class="btn primary" href="#contact">message me</a>
+    <a class="btn" href="resume.pdf">resume.pdf</a>
+    <a class="btn" id="ghBtn" target="_blank" rel="noopener">github</a>
+    <a class="btn" id="liBtn" target="_blank" rel="noopener">linkedin</a>
+  </div>
+
+  <section class="sec" id="about"><h2><span class="pr">$</span> cat <span class="c">about.txt</span></h2><div class="card" id="aboutBody"></div></section>
+  <section class="sec" id="featured"><h2><span class="pr">$</span> cat <span class="c">projects/silentfail-gym</span> <span class="cmt"># featured</span></h2><div id="featBody"></div></section>
+  <section class="sec"><h2><span class="pr">$</span> ls <span class="c">projects/</span></h2><div class="grid" id="projGrid"></div></section>
+  <section class="sec"><h2><span class="pr">$</span> cat <span class="c">experience.log</span></h2><div class="card"><div class="tl" id="expTl"></div></div></section>
+  <section class="sec"><h2><span class="pr">$</span> ktk-scan <span class="c">--skills</span></h2><div class="card" id="skillsBody"></div></section>
+  <section class="sec"><h2><span class="pr">$</span> cat <span class="c">redteam-method.md</span></h2><div class="card"><ol id="rtList" style="margin:0;padding-left:20px;font-size:13.8px"></ol></div></section>
+  <section class="sec"><h2><span class="pr">$</span> cat <span class="c">education.txt</span></h2><div class="grid" id="eduGrid"></div></section>
+  <section class="sec" id="contact"><h2><span class="pr">$</span> ./contact <span class="c">--secure</span></h2>
+    <div class="contact-grid">
+      <div class="card" id="contactInfo"></div>
+      <div class="card"><div class="k" style="font-weight:700;margin-bottom:2px">secure channel</div><div class="cmt" style="font-size:12px;margin-bottom:12px">Your message reaches my inbox as a formatted email, and you get a confirmation.</div><div id="formHost"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="status">
+  <span><span class="s1">[sec] guard: <b>armed</b></span><span class="s2"> · [ml] reward: <b>1|0</b></span><span class="s3 hide-sm"> · [mode] <b>cv</b></span></span>
+  <span><button id="snd" type="button" aria-pressed="true">sound: on</button> · <span class="hide-sm">© 2026 Krishna Teja K ·</span> <a href="resume.pdf">resume.pdf</a></span>
+</footer>
+
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script>
+(() => {
+  const K = window.KTK, C0 = window.KTKCore;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tagName = { rl: 'ML / RL', sec: 'Security', genai: 'GenAI' };
+  const links = l => l.length ? `<div class="links">${l.map(([t, h]) => `<a href="${h}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>` : '';
+  const stack = s => `<div class="stack">${s.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+
+  C0.net(); C0.wireSounds(); C0.header($('#hdr'));
+  $('#ghBtn').href = K.contact.github; $('#liBtn').href = K.contact.linkedin;
+
+  $('#aboutBody').innerHTML = K.profile.bio.map(p => `<p>${esc(p)}</p>`).join('');
+
+  const f = K.projects.find(p => p.highlight), R = K.results;
+  $('#featBody').innerHTML = `<div class="card featured">
+    <span class="tag ${f.track}">${tagName[f.track]} · featured</span>
+    <h3>${f.name}</h3><div class="meta2">${esc(f.when)}</div>
+    <p>${esc(f.description)}</p>
+    <img class="cover" src="${f.image}" alt="${esc(f.name)} results chart">
+    <ul>${f.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    <div class="k" style="font-size:13px;margin-top:4px">${R.title} <span class="cmt">// ${esc(R.note)}</span></div>
+    ${R.rows.map(([m, ok, n]) => `<div class="row" style="font-size:13.4px"><span>${m}</span><span><span class="meter"><i style="width:${100 * ok / n}%"></i></span>${ok}/${n}</span></div>`).join('')}
+    <div class="cmt" style="font-size:12.5px">${esc(R.extra)}</div>
+    <p style="margin-top:8px"><span class="warn">finding:</span> ${esc(R.finding)} <span class="cmt">${esc(R.limits)}</span></p>
+    ${stack(f.stack)}${links(f.links)}</div>`;
+
+  $('#projGrid').innerHTML = K.projects.filter(p => !p.highlight).map(p => `<article class="card">
+    <span class="tag ${p.track}">${tagName[p.track]}</span><h3>${esc(p.name)}</h3>${p.when ? `<div class="meta2">${esc(p.when)}</div>` : ''}
+    <p>${esc(p.description)}</p>${stack(p.stack)}${links(p.links)}</article>`).join('');
+
+  $('#expTl').innerHTML = K.experience.map(e => `<div class="item"><b>${esc(e.org)}</b> · ${esc(e.role)} <span class="when">· ${esc(e.when)}</span><p>${esc(e.detail)}</p></div>`).join('') +
+    `<div class="item"><b>${esc(K.leadership.org)}</b> · ${esc(K.leadership.role)} <span class="when">· ${esc(K.leadership.when)}</span><p>${esc(K.leadership.detail)}</p></div>`;
+
+  $('#skillsBody').innerHTML = `<div class="g4 hd"><span>PORT</span><span>STATE</span><span>SERVICE</span><span>VERSION</span></div>` +
+    K.skills.map(([p, s, v]) => `<div class="g4" style="font-size:13.4px"><span class="acc">${p}</span><span class="ok">open</span><span>${s}</span><span>${esc(v)}</span></div>`).join('');
+
+  $('#rtList').innerHTML = K.redteam.map(s => `<li>${esc(s)}</li>`).join('');
+
+  const E = K.education;
+  $('#eduGrid').innerHTML = `<div class="card"><h3>${esc(E.degree)}</h3><div class="meta2">${esc(E.school)} · ${esc(E.when)}</div><p>${esc(E.grade)}</p></div>`;
+
+  const c = K.contact;
+  $('#contactInfo').innerHTML = `<div class="row"><span class="ok">email</span><a href="mailto:${c.email}">${c.email}</a></div>
+    <div class="row"><span class="ok">phone</span><a href="${c.phoneHref}">${c.phone}</a></div>
+    <div class="row"><span class="ok">linkedin</span><a href="${c.linkedin}" target="_blank" rel="noopener">${c.linkedin.replace('https://www.', '')}</a></div>
+    <div class="row"><span class="ok">github</span><a href="${c.github}" target="_blank" rel="noopener">${c.github.replace('https://', '')}</a></div>
+    <div class="row"><span class="ok">location</span><span>${esc(K.profile.location)}</span></div>`;
+  C0.contactForm($('#formHost'));
+
+  setTimeout(() => { $('#decrypt').classList.add('done'); setTimeout(() => $('#decrypt').remove(), 600); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
+})();
+</script>
+</body>
+</html>

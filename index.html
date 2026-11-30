@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krishna Teja K // AI/ML Engineer · CyberAI</title>
+<meta name="description" content="Krishna Teja K, AI/ML engineer in Bengaluru with a focus on cybersecurity. Builds RL environments and verifiers that stress-test LLM agents.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23070b14'/><circle cx='9' cy='10' r='3' fill='%2322d3c5'/><circle cx='23' cy='10' r='3' fill='%23ff6b8b'/><circle cx='16' cy='23' r='3' fill='%2322d3c5'/><path d='M9 10L16 23L23 10Z' fill='none' stroke='%237c8db5' stroke-width='1.5'/></svg>">
+<link rel="stylesheet" href="theme.css">
+<style>
+  #out .line { white-space: pre-wrap; word-break: break-word; margin: 2px 0; }
+  .ps { white-space: nowrap; }
+  .resp { border-left: 2px solid #22d3c555; padding: 4px 0 4px 14px; margin: 6px 0 10px; }
+  .stats { color: var(--dim); font-size: 11.5px; margin-top: 6px; }
+  .inrow { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+  #cmd { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--amber); padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
+  .chips button { font: 12px var(--mono); color: var(--sub); background: rgba(12,18,32,.88); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .chips button:hover { color: var(--teal); border-color: var(--teal); }
+  .chips button.x { color: var(--amber); }
+  .chips button.y { color: var(--rose); }
+</style>
+</head>
+<body class="scanlines">
+<div id="boot" aria-live="polite"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+
+<nav class="switch" aria-label="View mode">
+  <a href="index.html?skip" class="on" aria-current="page">shell</a>
+  <a href="cv.html">cv</a>
+</nav>
+
+<main>
+  <section class="console" id="hdr" aria-label="Profile"></section>
+  <div id="out" role="log" aria-live="polite"></div>
+  <div class="inrow" id="inrow">
+    <span class="ps"><span class="u">krishna</span>@<span class="h">cyberai</span>:<span class="pth">~</span>$</span>
+    <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command. Try help.">
+  </div>
+  <div class="chips" id="chips" aria-label="Quick commands"></div>
+</main>
+
+<footer class="status">
+  <span><span class="s1">[sec] guard: <b>armed</b></span><span class="s2"> · [ml] reward: <b>1|0</b></span><span class="s3 hide-sm"> · [genai] stream: <b id="tps">idle</b></span></span>
+  <span><button id="snd" type="button" aria-pressed="true">sound: on</button> · <span class="hide-sm">© 2026 Krishna Teja K ·</span> <a href="resume.pdf">resume.pdf</a></span>
+</footer>
+
+<script src="content.js"></script>
+<script src="core.js"></script>
+<script>
+(() => {
+  const K = window.KTK, C0 = window.KTKCore, S = C0.Sfx;
+  const $ = s => document.querySelector(s);
+  const out = $('#out'), input = $('#cmd');
+  const params = new URLSearchParams(location.search);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const instant = reduce || params.has('cmd');
+  const sleep = ms => new Promise(r => setTimeout(r, instant ? 0 : ms));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const a = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+  const PS = `<span class="u">krishna</span>@<span class="h">cyberai</span>:<span class="pth">~</span>$`;
+  const meter = (ok, n) => `<span class="meter"><i style="width:${100 * ok / n}%"></i></span>${ok}/${n}`;
+  const bottom = () => window.scrollTo(0, document.documentElement.scrollHeight);
+  const trackTag = { rl: '<span class="k">[ml/rl]</span>', sec: '<span class="err">[sec]</span>', genai: '<span class="warn">[genai]</span>' };
+
+  C0.net(); C0.wireSounds(); C0.header($('#hdr'));
+
+  function print(html, cls) {
+    const d = document.createElement('div'); d.className = 'line' + (cls ? ' ' + cls : '');
+    d.innerHTML = html; out.appendChild(d); bottom(); return d;
+  }
+  let busy = Promise.resolve();
+  function stream(html) { // LLM-style word-by-word reveal of static text
+    busy = busy.then(async () => {
+      const box = print('', 'resp');
+      const words = (html.replace(/<[^>]+>/g, '').match(/\S+/g) || []).length;
+      if (instant) { box.innerHTML = html; bottom(); return; }
+      const t0 = performance.now(); let shown = 0, acc = '';
+      for (const p of html.split(/(<[^>]+>|\s+)/).filter(Boolean)) {
+        acc += p;
+        if (!p.startsWith('<') && /\S/.test(p)) {
+          shown++;
+          if (shown % 3 === 0) { box.innerHTML = acc; $('#tps').textContent = `${Math.round(shown / ((performance.now() - t0) / 1000))} tok/s`; S.tick(); bottom(); await sleep(16); }
+        }
+      }
+      box.innerHTML = html; $('#tps').textContent = 'idle';
+      box.insertAdjacentHTML('beforeend', `<div class="stats">~${words} tokens streamed in ${((performance.now() - t0) / 1000).toFixed(2)}s · static text from my resume, no model</div>`);
+      bottom();
+    });
+    return busy;
+  }
+
+  // ---------- renderers from content.js ----------
+  const proj = Object.fromEntries(K.projects.map(p => [p.slug, p]));
+  const exp = Object.fromEntries(K.experience.map(e => [e.slug, e]));
+  function showProject(p) {
+    return `<span class="k">${p.name}</span> ${trackTag[p.track] || ''} <span class="cmt"># ${[p.when, p.stack.join(', ')].filter(Boolean).join(' · ')}</span>
+${esc(p.description)}${p.image ? `\n<img class="cover" src="${p.image}" alt="${esc(p.name)} results">` : ''}${p.bullets ? '\n' + p.bullets.map(b => `  <span class="ok">+</span> ${esc(b)}`).join('\n') : ''}${p.links.length ? '\n  ' + p.links.map(([t, h]) => a(h, t)).join(' · ') : ''}`;
+  }
+  function showExp(e) { return `<span class="k">${esc(e.org)}</span> <span class="cmt"># ${esc(e.role)} · ${esc(e.when)}</span>\n${esc(e.detail)}`; }
+  const ALIASES = { silentfail: 'silentfail-gym', gym: 'silentfail-gym', govscheme: 'govscheme-env', ghost: 'ghost-data-audit', orchestrate: 'ghost-data-audit', legal: 'legalsarathi', 'legal-sarathi': 'legalsarathi' };
+
+  const CMD = {
+    help: () => `<span class="k">commands</span>
+  <span class="ok">whoami</span>             who I am (streamed)
+  <span class="ok">ls</span> / <span class="ok">cat</span> &lt;name&gt;    list and open projects and roles, e.g. <span class="ok">cat silentfail-gym</span>
+  <span class="ok">results</span>            model evaluation results
+  <span class="ok">scan</span>               <span class="err">[sec]</span>   nmap-style scan of my skills
+  <span class="ok">train</span>              <span class="k">[ml]</span>    my journey as a training log
+  <span class="ok">redteam</span>            <span class="err">[sec]</span>   how I attack a verifier before trusting it
+  <span class="ok">ask</span> &lt;question&gt;     <span class="warn">[genai]</span> offline FAQ (keyword matching in your browser, no model)
+  <span class="ok">contact</span>            email and phone · <span class="ok">message</span> opens a form that emails me
+  <span class="ok">projects</span> · <span class="ok">experience</span> · <span class="ok">resume</span> · <span class="ok">cv</span> · <span class="ok">sound</span> · <span class="ok">clear</span>
+<span class="cmt"># Tab completes, Up/Down recalls history.</span>`,
+    whoami: () => stream(`${esc(K.profile.bio[0]).replace('AI agents', '<span class="acc">AI agents</span>').replace('ML/RL', '<span class="k">ML/RL</span>').replace('GenAI', '<span class="warn">GenAI</span>').replace('security meet', '<span class="err">security</span> meet')}
+
+${esc(K.profile.bio[1])}
+
+Start with <span class="ok">cat silentfail-gym</span>, run <span class="ok">scan</span>, or <span class="ok">message</span> me.`),
+    ls: () => `<span class="k">projects/</span>   ${K.projects.map(p => p.slug).join('  ')}
+<span class="k">roles/</span>      ${K.experience.map(e => e.slug).join('  ')}
+<span class="k">files</span>       ${a('resume.pdf', 'resume.pdf')}`,
+    results: () => { const R = K.results; return `<span class="k">${R.title}</span> <span class="cmt"># ${esc(R.note)}</span>
+${R.rows.map(([m, ok, n]) => `  ${m.padEnd(18)} ${meter(ok, n)}`).join('\n')}
+  <span class="cmt">${esc(R.extra)}</span>
+<span class="warn">finding</span>   ${esc(R.finding)}
+<span class="warn">limits</span>    ${esc(R.limits)}
+<span class="ok">integrity</span> ${esc(R.integrity)}`; },
+    scan: async () => {
+      print('<span class="cmt">Starting ktk-scan against krishnateja-ai ...</span>'); S.line(); await sleep(350);
+      return `<div class="g4 hd"><span>PORT</span><span>STATE</span><span>SERVICE</span><span>VERSION</span></div>` +
+        K.skills.map(([p, sv, v]) => `<div class="g4"><span class="acc">${p}</span><span class="ok">open</span><span>${sv}</span><span>${esc(v)}</span></div>`).join('') +
+        `<span class="cmt">Scan done: ${K.skills.length} open services. Host appears to be an AI/ML engineer who red-teams his own work.</span>`;
+    },
+    train: async () => {
+      print('<span class="cmt">$ python train.py --model ktk-v1 --objective "fail loudly"</span>');
+      let loss = 2.4;
+      for (const [y, e, d] of K.journey) { await sleep(260); loss *= .62; S.line();
+        print(`<div class="g4 tr"><span class="k">[${y}]</span><span>${e}</span><span>loss <span class="warn">${loss.toFixed(3)}</span></span><span>${esc(d)}</span></div>`); }
+      S.ok(); return '<span class="ok">training ongoing.</span> <span class="cmt">no early stopping configured. (loss values are decorative.)</span>';
+    },
+    redteam: () => `<span class="k">How I red-team a verifier</span> <span class="cmt"># threat model for RL rewards</span>
+${K.redteam.map((s, i) => `  <span class="err">${i + 1}</span> ${esc(s)}`).join('\n')}
+<span class="cmt"># same mindset as a VAPT engagement, aimed at reward functions.</span>`,
+    projects: () => K.projects.map(p => `<div class="row"><span class="ok">${p.slug}</span><span>${trackTag[p.track] || ''} ${esc(p.oneLiner)}</span></div>`).join('') + '<span class="cmt"># cat &lt;name&gt; for details</span>',
+    experience: () => K.experience.map(e => `<div class="row"><span class="ok">${e.slug}</span><span>${esc(e.role)} · ${esc(e.when)}</span></div>`).join('') +
+      `<div class="row"><span class="k">education</span><span>${esc(K.education.degree)} · ${esc(K.education.school)} · ${esc(K.education.when)} · ${esc(K.education.grade)}</span></div><span class="cmt"># cat &lt;name&gt; for details</span>`,
+    skills: () => CMD.scan(),
+    contact: () => { const c = K.contact; return `<div class="row"><span class="ok">email</span><span>${a('mailto:' + c.email, c.email)}</span></div><div class="row"><span class="ok">phone</span><span>${a(c.phoneHref, c.phone)}</span></div><div class="row"><span class="ok">linkedin</span><span>${a(c.linkedin, c.linkedin.replace('https://www.', ''))}</span></div><div class="row"><span class="ok">github</span><span>${a(c.github, c.github.replace('https://', ''))}</span></div><span class="cmt"># run</span> <span class="ok">message</span> <span class="cmt">to send me a formatted email from here.</span>`; },
+    message: () => { C0.openContact(); return '<span class="cmt">opening secure channel ...</span>'; },
+    resume: () => { window.open('resume.pdf', '_blank'); return 'opening resume.pdf ...'; },
+    cv: () => { location.href = 'cv.html'; return 'switching to cv view ...'; },
+    sound: () => { S.toggle(); return `sound ${S.on ? 'on' : 'off'}.`; },
+    sudo: () => { S.error(); return '<span class="err">permission denied:</span> privilege escalation attempt logged. guard.py says hi.'; },
+    clear: () => { out.innerHTML = ''; return null; },
+  };
+
+  const FAQ = [
+    [/silent|gym|verifier|reward/, () => showProject(proj['silentfail-gym'])],
+    [/result|score|model|gemini|qwen|eval|fail/, () => CMD.results()],
+    [/hack|cheat|red.?team|tamper|attack/, () => CMD.redteam()],
+    [/secur|vapt|pentest|cyber|burp/, () => showExp(exp.inngocybex) + '\n\n' + showProject(proj.cybersentinel)],
+    [/genai|rag|llm|retriev|langgraph/, () => showProject(proj.legalsarathi)],
+    [/\brl\b|reinforce|ppo|agent/, () => showProject(proj['govscheme-env'])],
+    [/contact|email|hire|reach|linkedin|phone|call/, () => CMD.contact()],
+    [/educat|degree|college|cgpa/, () => `${esc(K.education.degree)}, ${esc(K.education.school)} (${esc(K.education.when)}), ${esc(K.education.grade)}.`],
+    [/resume|cv/, () => `Resume: ${a('resume.pdf', 'resume.pdf')}, or the ${a('cv.html', 'cv view')}.`],
+  ];
+  function ask(q) {
+    if (!q) return '<span class="err">usage:</span> ask &lt;question&gt;, e.g. <span class="ok">ask how do you stop reward hacking?</span>';
+    const hit = FAQ.find(([re]) => re.test(q.toLowerCase()));
+    return stream((hit ? hit[1]() : `No offline answer for that yet. Run <span class="ok">message</span> to ask me directly.`) +
+      '\n<span class="cmt"># offline FAQ: keyword matching in your browser, no AI model involved.</span>');
+  }
+  function cat(arg) {
+    if (!arg) return '<span class="err">usage:</span> cat &lt;name&gt;. run <span class="ok">ls</span> to see names.';
+    const key = ALIASES[arg] || arg;
+    if (key === 'resume.pdf') return CMD.resume();
+    if (proj[key]) return showProject(proj[key]);
+    if (exp[key]) return showExp(exp[key]);
+    S.error(); return `<span class="err">cat: ${esc(arg)}: no such file.</span> run <span class="ok">ls</span>.`;
+  }
+
+  const hist = []; let hi = 0;
+  async function run(raw) {
+    const line = raw.trim(); if (!line) return;
+    hist.push(line); hi = hist.length;
+    await busy; print(`${PS} ${esc(line)}`);
+    const [name, ...rest] = line.split(/\s+/), cmd = name.toLowerCase(), arg = rest.join(' ');
+    let res;
+    if (['cat', 'open', 'less'].includes(cmd)) res = cat(arg.toLowerCase());
+    else if (cmd === 'ask') res = ask(arg);
+    else if (proj[ALIASES[cmd] || cmd] || exp[cmd]) res = cat(cmd);
+    else if (CMD[cmd]) res = CMD[cmd]();
+    else { S.error(); res = `<span class="err">command not found: ${esc(cmd)}</span>. try <span class="ok">help</span>, or <span class="ok">ask ${esc(line)}</span>`; }
+    res = await res;
+    if (typeof res === 'string') print(res);
+  }
+
+  const completions = () => [...Object.keys(CMD), 'cat', 'ask', ...K.projects.map(p => 'cat ' + p.slug), ...K.experience.map(e => 'cat ' + e.slug)];
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const v = input.value; input.value = ''; S.ok(); run(v); }
+    else if (e.key === 'ArrowUp') { if (hi > 0) input.value = hist[--hi]; e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ''; e.preventDefault(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = input.value.toLowerCase(), m = completions().filter(c => c.startsWith(v));
+      if (m.length === 1) input.value = m[0]; else if (m.length > 1) print('<span class="cmt">' + m.join('  ') + '</span>');
+    }
+  });
+  [['whoami'], ['cat silentfail-gym'], ['results'], ['scan', 'y'], ['train', 'x'], ['redteam', 'y'], ['projects'], ['contact'], ['message', 'x'], ['help']].forEach(([c, cls]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = c; if (cls) b.className = cls;
+    b.addEventListener('click', () => { run(c); input.focus({ preventScroll: true }); });
+    $('#chips').appendChild(b);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('a,button,input,select,textarea,.modal') && !getSelection().toString()) input.focus({ preventScroll: true }); });
+
+  // ---------- start: boot loader, then type and stream `whoami` ----------
+  C0.boot(async () => {
+    if (params.has('cmd')) { for (const c of params.get('cmd').split(',')) await run(c); return; }
+    input.disabled = true; await sleep(500);
+    for (const ch of 'whoami') { input.value += ch; S.key(); await sleep(85 + Math.random() * 60); }
+    await sleep(220); input.value = ''; input.disabled = false;
+    await run('whoami'); input.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>
